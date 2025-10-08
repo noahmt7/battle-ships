@@ -1,0 +1,34 @@
+BATTLE DINGHYS:
+
+Set Up:
+- Radomise with set number of dinghys and sizes
+- Set up themselves, lights appear and they move them
+
+Push button:
+- Special power
+- 3 shots instead of one for a turn
+- Only one power use per game
+
+Green LED:
+- On when its your turn
+
+Blue LED:
+- Flashes when you hit opposing dinghy
+
+Matrix:
+- Cursor is flashing fast
+- Dinghys are slightly duller during game
+- Previous shots are duller
+
+On attackers turn:
+- See previous shot as duller
+- See there current cursor fast flashing
+- Green LED on
+- If shot is a hit, fast flash blue LED
+
+On defenders turn:
+- See their boats as duller
+- See attackers cursor as bighter and fast flashing
+
+Potential changes:
+- Add defence mechanisms
