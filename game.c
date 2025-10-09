@@ -7,16 +7,24 @@ Description:
 
 
 #include "system.h"
+#include "pacer.h"
+#include "tinygl.h"
+#include "../fonts/font5x7_1.h"
+
 
 int main (void)
 {
     system_init ();
+    
+
 
 
     while (1)
     {
 
-
+  
 
     }
 }
+
+
