@@ -33,8 +33,8 @@ void display_message_once(char message[])
         pacer_wait();
         tinygl_update();
     }
-    tinygl_clear();
 
+    tinygl_clear();
 }
 
 int main (void)
@@ -44,6 +44,8 @@ int main (void)
     tinygl_init(PACER_RATE);
     navswitch_init();
     ir_uart_init();
+
+    fleet_init();
 
     display_message_once("Welcome to Battle Dinghies");
 
