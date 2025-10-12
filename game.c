@@ -4,6 +4,7 @@ Author: Noah Mellish-Temple, nme51. Haleemah Sadiyah Mann, hsm95.
 Date: 9-10-2025
 Description: 
 */
+#include <string.h>
 
 
 #include "system.h"
@@ -15,13 +16,25 @@ Description:
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
+#define TINYGL_SPEED_INTERVAL 10.0
+#define DISPLAY_WIDTH 5
 
-void display_welcome_message_init()
+void display_message_once(char message[])
 {
     tinygl_font_set(&font5x7_1);
     tinygl_text_speed_set(MESSAGE_RATE);
     tinygl_text_mode_set(TINYGL_TEXT_MODE_SCROLL);
-    tinygl_text("Welcome to Battle Dinghies");
+    tinygl_text(message);
+
+    int message_length = strlen(message);
+    int total_interations = (message_length+DISPLAY_WIDTH) * (TINYGL_SPEED_INTERVAL / MESSAGE_RATE) * PACER_RATE;
+
+    for (int i=0; i < (total_interations); i++) {
+        pacer_wait();
+        tinygl_update();
+    }
+    tinygl_clear();
+
 }
 
 int main (void)
@@ -31,7 +44,8 @@ int main (void)
     tinygl_init(PACER_RATE);
     navswitch_init();
     ir_uart_init();
-    display_welcome_message_init();
+
+    display_message_once("Welcome to Battle Dinghies");
 
     // char character = 'A';
 
@@ -39,7 +53,7 @@ int main (void)
     {
         pacer_wait();
 
-        tinygl_update();
+        // tinygl_update();
         navswitch_update();
         
         // if (navswitch_push_event_p (NAVSWITCH_NORTH))
