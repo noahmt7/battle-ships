@@ -6,6 +6,9 @@ Description:
 */
 #include <string.h>
 
+#include <stdlib.h>
+#include <time.h> 
+#include <stdio.h>
 
 #include "system.h"
 #include "pacer.h"
@@ -19,22 +22,34 @@ Description:
 #define TINYGL_SPEED_INTERVAL 10.0
 #define DISPLAY_WIDTH 5
 
-void display_message_once(char message[])
+static int8_t seed;
+
+void display_number(int num)
+{
+    tinygl_font_set(&font5x7_1);
+    tinygl_text_mode_set(TINYGL_TEXT_MODE_STEP);
+
+    char buffer[10];
+    sprintf(buffer, "%d", num);
+    tinygl_text(buffer);
+}
+
+void display_message(const char *message)
 {
     tinygl_font_set(&font5x7_1);
     tinygl_text_speed_set(MESSAGE_RATE);
     tinygl_text_mode_set(TINYGL_TEXT_MODE_SCROLL);
     tinygl_text(message);
 
-    int message_length = strlen(message);
-    int total_interations = (message_length+DISPLAY_WIDTH) * (TINYGL_SPEED_INTERVAL / MESSAGE_RATE) * PACER_RATE;
-
-    for (int i=0; i < (total_interations); i++) {
+    while (!navswitch_push_event_p(NAVSWITCH_PUSH)) {
         pacer_wait();
+        navswitch_update();
         tinygl_update();
+        seed++;
     }
 
     tinygl_clear();
+    tinygl_update();
 }
 
 int main (void)
@@ -45,9 +60,17 @@ int main (void)
     navswitch_init();
     ir_uart_init();
 
-    fleet_init();
+    display_message("Battle Dingys, Press nav");
 
-    display_message_once("Welcome to Battle Dinghies");
+    fleet_init(seed);
+    // srand(seed);
+    // for (int i=0; 1 < 1000; i++) {
+    //     pacer_wait();
+    //     int num = rand() % 9;
+    //     display_number(num);
+    //     tinygl_update();
+    // }
+    
 
     // char character = 'A';
 
@@ -55,8 +78,8 @@ int main (void)
     {
         pacer_wait();
 
-        // tinygl_update();
-        navswitch_update();
+        tinygl_update();
+        // navswitch_update();
         
         // if (navswitch_push_event_p (NAVSWITCH_NORTH))
         //     character++;
