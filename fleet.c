@@ -121,10 +121,10 @@ bool create_ship(Fleet* fleet, Ship* ship, int8_t length)
 
 void fleet_init(void)
 {
-    DDRC |= (1 << 2);
+    // DDRC |= (1 << 2);
 
     Fleet fleet = { .num_ships_placed = 0 };
-    int8_t lengths[FLEET_SIZE] = {2,2,1};
+    int8_t lengths[FLEET_SIZE] = {2, 2, 1};
     
     for (int8_t i = 0; i < FLEET_SIZE; i++) {
 
@@ -136,4 +136,10 @@ void fleet_init(void)
             tinygl_draw_point(point, 1);
         }
     }
+
+    for (int i = 0; i < 2500; i++) {
+        pacer_wait();
+        tinygl_update();
+    }
+    tinygl_clear();
 }

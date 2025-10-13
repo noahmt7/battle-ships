@@ -9,6 +9,7 @@ Description:
 #include <stdlib.h>
 #include <time.h> 
 #include <stdio.h>
+#include <avr/io.h>
 
 #include "system.h"
 #include "pacer.h"
@@ -16,6 +17,7 @@ Description:
 #include "ir_uart.h"
 #include "tinygl.h"
 #include "../fonts/font5x7_1.h"
+#include "cursor.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -26,6 +28,7 @@ Description:
 // Static??
 static int8_t seed;
 
+// For testing purposes
 void display_number(int num)
 {
     tinygl_font_set(&font5x7_1);
@@ -61,33 +64,24 @@ int main (void)
     tinygl_init(PACER_RATE);
     navswitch_init();
     ir_uart_init();
-
+    
     display_message("Battle Dingys, Press nav");
 
     srand(seed);
     fleet_init();
-    // for (int i=0; 1 < 1000; i++) {
-    //     pacer_wait();
-    //     int num = rand() % 9;
-    //     display_number(num);
-    //     tinygl_update();
-    // }
-    
 
-    // char character = 'A';
+    Cursor_Position* cursor = cursor_init();
 
     while (1)
     {
+        DDRC |= (1 << 2);
+        PORTC |= (1 << 2);
+
         pacer_wait();
 
         tinygl_update();
-        // navswitch_update();
-        
-        // if (navswitch_push_event_p (NAVSWITCH_NORTH))
-        //     character++;
-
-        // if (navswitch_push_event_p (NAVSWITCH_SOUTH))
-        //     character--;
+        navswitch_update();
+        update_cursor_position(cursor);
 
         /* TODO: Transmit the character over IR on a NAVSWITCH_PUSH
            event.  */
