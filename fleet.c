@@ -1,21 +1,139 @@
 #include "fleet.h"
 #include <avr/io.h>
 #include "system.h"
+#include <time.h> 
+#include "matrix.h"
+#include "tinygl.h"
 
+bool within_matrix(Coord root_coord, enum Direction direction, int8_t length) {
+    int8_t x_coord = root_coord.x;
+    int8_t y_coord = root_coord.y;
+    switch (direction) {
+        case NORTH:
+            y_coord -= (length-1);
+            break;
+        case EAST:
+            x_coord += (length-1);
+            break;
+        case SOUTH:
+            y_coord += (length-1);
+            break;
+        case WEST:
+            x_coord -= (length-1);
+            break;
+    }
+    return x_coord >= 0 && x_coord < MATRIX_COLUMNS &&
+    y_coord >= 0 && y_coord < MATRIX_ROWS;
+}
 
+bool ship_overlap(Fleet fleet, Coord root_coord, enum Direction direction, int8_t length) {
+    Coord candidate_coords[length];
+    int8_t x_coord = root_coord.x;
+    int8_t y_coord = root_coord.y;
+    candidate_coords[0] = root_coord;
 
-void fleet_init(int8_t seed)
+    for (int8_t i = 1; i < length; i++) {
+        switch(direction) {
+            case NORTH:
+                y_coord--;
+                break;
+            case EAST:
+                x_coord++;
+                break;
+            case SOUTH:
+                y_coord++;
+                break;
+            case WEST:
+                x_coord--;
+                break;
+        }
+        candidate_coords[i] = (Coord){x_coord, y_coord, false};
+    }
+
+    for (int8_t i = 0; i < fleet.num_ships_placed; i++) {
+        Ship existing = fleet.fleet[i];
+        for (int8_t j = 0; j < existing.length; j++) {
+            for (int8_t k = 0; k < length; k++) {
+                if (existing.coords[j].x == candidate_coords[k].x &&
+                    existing.coords[j].y == candidate_coords[k].y) {
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+
+bool ship_fits(Fleet fleet, Coord root_coord, enum Direction direction, int8_t length)
 {
-    srand(seed);
+    return within_matrix(root_coord, direction, length) && !ship_overlap(fleet, root_coord, direction, length);
+}
 
-    int8_t x_coord = rand() % 5;
-    int8_t y_coord = rand() % 7;
+bool create_ship(Fleet* fleet, Ship* ship, int8_t length)
+{
+    bool ship_placed = false;
+    int16_t attempts = 0;
 
-    DDRC |= (1 << 2);
-    
-    Coord coord = {1, 1, false};
+    // Implement what happens if there are too many attempts
+    while (!ship_placed && attempts <= 1000) {
+        int8_t x_coord = rand() % 5;
+        int8_t y_coord = rand() % 7;
+        Coord root_coord = {x_coord, y_coord, false};
+        ship->coords[0] = root_coord;
+        enum Direction direction = (enum Direction)(rand() % 4);
+        if (ship_fits(*fleet, root_coord, direction, length)) {
+            int8_t x_coord = root_coord.x;
+            int8_t y_coord = root_coord.y;
+            for (int8_t i = 1; i < length; i++) {
+                switch (direction) {
+                    case NORTH:
+                        y_coord--;
+                        break;
+                    case EAST:
+                        x_coord++;
+                        break;
+                    case SOUTH:
+                        y_coord++;
+                        break;
+                    case WEST:
+                        x_coord--;
+                        break;
+                }
+                Coord coord = {x_coord, y_coord, false};
+                ship->coords[i] = coord;
+            }
+            ship->length = length;
+            ship->sunk = false;
+            ship_placed = true;
+            fleet->fleet[fleet->num_ships_placed] = *ship;
+            fleet->num_ships_placed++;
+        } else {
+            attempts++;
+        }
+    }
 
-    if (coord.x == 2) {
+    if (attempts >= 1000) {
         PORTC |= (1 << 2);
+    }
+    return ship_placed;
+}
+
+void fleet_init(void)
+{
+    DDRC |= (1 << 2);
+
+    Fleet fleet = { .num_ships_placed = 0 };
+    int8_t lengths[FLEET_SIZE] = {2,2,1};
+    
+    for (int8_t i = 0; i < FLEET_SIZE; i++) {
+
+        Ship ship;
+        create_ship(&fleet, &ship, lengths[i]);
+
+        for (int8_t i = 0; i < ship.length; i++) {
+            tinygl_point_t point = { ship.coords[i].x, ship.coords[i].y };
+            tinygl_draw_point(point, 1);
+        }
     }
 }

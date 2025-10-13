@@ -20,8 +20,10 @@ Description:
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
 #define TINYGL_SPEED_INTERVAL 10.0
-#define DISPLAY_WIDTH 5
+#define MATRIX_COLUMNS 5
+#define MATRIX_ROWS 7
 
+// Static??
 static int8_t seed;
 
 void display_number(int num)
@@ -62,8 +64,8 @@ int main (void)
 
     display_message("Battle Dingys, Press nav");
 
-    fleet_init(seed);
-    // srand(seed);
+    srand(seed);
+    fleet_init();
     // for (int i=0; 1 < 1000; i++) {
     //     pacer_wait();
     //     int num = rand() % 9;

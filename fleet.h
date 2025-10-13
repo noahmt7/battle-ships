@@ -5,7 +5,7 @@
 #include <stdbool.h>
 
 #define SHIP_MAX_LENGTH 4
-#define NUMBER_OF_SHIPS 4
+#define FLEET_SIZE 3
 
 typedef struct {
     int8_t x;
@@ -20,7 +20,25 @@ typedef struct {
 } Ship;
 
 typedef struct {
-    Ship fleet[NUMBER_OF_SHIPS];
+    Ship fleet[FLEET_SIZE];
+    int8_t num_ships_placed;
 } Fleet;
+
+enum Direction {
+    NORTH = 0,
+    EAST = 1,
+    SOUTH = 2,
+    WEST = 3
+};
+
+void fleet_init(void);
+
+bool create_ship(Fleet* fleet, Ship* ship, int8_t length);
+
+bool ship_fits(Fleet fleet, Coord root_coord, enum Direction direction, int8_t length);
+
+bool within_matrix(Coord root_coord, enum Direction direction, int8_t length);
+
+bool ship_overlap(Fleet fleet, Coord root_coord, enum Direction direction, int8_t length);
 
 #endif /* FLEET_H  */
