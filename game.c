@@ -18,6 +18,7 @@ Description:
 #include "tinygl.h"
 #include "../fonts/font5x7_1.h"
 #include "cursor.h"
+#include "player.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -70,7 +71,8 @@ int main (void)
     srand(seed);
     fleet_init();
 
-    Cursor_Position* cursor = cursor_init();
+    player_init();
+    cursor_init();
 
     while (1)
     {
@@ -81,7 +83,7 @@ int main (void)
 
         tinygl_update();
         navswitch_update();
-        update_cursor_position(cursor);
+        update_cursor_position();
 
         /* TODO: Transmit the character over IR on a NAVSWITCH_PUSH
            event.  */

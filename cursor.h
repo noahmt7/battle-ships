@@ -9,12 +9,12 @@ typedef struct {
     int8_t y;
 } Cursor_Position;
 
-void remove_cursor_on_matrix(Cursor_Position* position);
+void remove_cursor_on_matrix(void);
 
-void add_cursor_on_matrix(Cursor_Position* position);
+void add_cursor_on_matrix(void);
 
-void update_cursor_position(Cursor_Position* position);
+void update_cursor_position(void);
 
-Cursor_Position* cursor_init(void);
+void cursor_init(void);
 
 #endif /* CURSOR_H  */
