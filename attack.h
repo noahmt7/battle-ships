@@ -2,6 +2,7 @@
 #define ATTACK_H
 
 #include <stdint.h>
+#include <stdbool.h>
 
 typedef struct {
     uint8_t x;
@@ -14,6 +15,6 @@ Bomb_Position unpack_bomb(uint8_t bomb);
 
 void send_bomb(void);
 
-void recieve_bomb(uint8_t bomb);
+bool try_receive_bomb(Bomb_Position* bomb_position);
 
 #endif /* ATTACK_H  */

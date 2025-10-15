@@ -33,12 +33,16 @@ enum Direction {
 
 void fleet_init(void);
 
-bool create_ship(Fleet* fleet, Ship* ship, int8_t length);
+Fleet* get_fleet(void);
 
-bool ship_fits(Fleet fleet, Coord root_coord, enum Direction direction, int8_t length);
+bool create_ship(Ship* ship, int8_t length);
+
+void display_fleet(void);
+
+bool ship_fits(Coord root_coord, enum Direction direction, int8_t length);
 
 bool within_matrix(Coord root_coord, enum Direction direction, int8_t length);
 
-bool ship_overlap(Fleet fleet, Coord root_coord, enum Direction direction, int8_t length);
+bool ship_overlap(Coord root_coord, enum Direction direction, int8_t length);
 
 #endif /* FLEET_H  */

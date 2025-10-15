@@ -7,7 +7,7 @@ Description:
 #include <string.h>
 
 #include <stdlib.h>
-#include <time.h> 
+#include <time.h>
 #include <stdio.h>
 #include <avr/io.h>
 
@@ -16,10 +16,11 @@ Description:
 #include "navswitch.h"
 #include "ir_uart.h"
 #include "tinygl.h"
-#include "../fonts/font5x7_1.h"
+#include "font5x7_1.h"
 #include "cursor.h"
 #include "player.h"
 #include "communication.h"
+#include "fleet.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -29,6 +30,7 @@ Description:
 
 // Static??
 static int8_t seed;
+static bool player_is_initiator = false;
 
 // For testing purposes
 void display_number(int num)
@@ -41,39 +43,72 @@ void display_number(int num)
     tinygl_text(buffer);
 }
 
-void display_message(const char *message)
+void wait_for_start_signal(void)
 {
+    tinygl_clear();
+    tinygl_update();
+
     tinygl_font_set(&font5x7_1);
     tinygl_text_speed_set(MESSAGE_RATE);
     tinygl_text_mode_set(TINYGL_TEXT_MODE_SCROLL);
-    tinygl_text(message);
+    tinygl_text("Battle Dingys, Press nav");
 
-    while (!navswitch_push_event_p(NAVSWITCH_PUSH)) {
+    
+    bool decided = false;
+
+    while (!decided) {
         pacer_wait();
         navswitch_update();
         tinygl_update();
-        seed++;
+
+        if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
+            player_is_initiator = true;
+            send_number(0xAA);
+            decided = true;
+        }
+
+        if (ir_uart_read_ready_p()) {
+            uint8_t c = ir_uart_getc();
+            if (c == 0xAA) {
+                player_is_initiator = false;
+                decided = true;
+            }
+        }
+
+        seed = (seed + 7) ^ (seed << 3);
     }
 
     tinygl_clear();
     tinygl_update();
 }
 
-void determine_start()
+void random_delay(void)
+{
+    int delay_cycles = (rand() % 80) + 10;
+    for (int i = 0; i < delay_cycles; i++) {
+        pacer_wait();
+    }
+}
+
+void determine_start(void)
 {
     Player* player_p = get_player();
+    uint8_t my_number = rand() % 255;
+    uint8_t opponent_number;
 
-    int8_t players_number = seed;
-    int8_t opponents_number = seed;
-
-    while (players_number == opponents_number) {
-        send_number(players_number);
-
-        opponents_number = recieve_number();
+    if (player_is_initiator) {
+        send_number(my_number);
+        opponent_number = recieve_number();
+    } else {
+        opponent_number = recieve_number();
+        send_number(my_number);
     }
 
-    player_p->turn = (players_number > opponents_number);
+    bool player_start = (my_number > opponent_number);
+    player_p->turn = player_start;
 }
+
+
 
 int main (void)
 {
@@ -82,63 +117,49 @@ int main (void)
     tinygl_init(PACER_RATE);
     navswitch_init();
     ir_uart_init();
+    player_init();
     
-    display_message("Battle Dingys, Press nav");
+    wait_for_start_signal();
 
     srand(seed);
     fleet_init();
-
-    player_init();
     determine_start();
-
-    cursor_init();
-    // tinygl_clear();
-    // tinygl_update();
-
+    
     DDRC |= (1 << 2);
     
     while (1)
     {
         
-        // PORTC |= (1 << 2);
         pacer_wait();
         
-        
         navswitch_update();
-        update_cursor_position();
+        update_cursor_position();  
         cursor_flash_update();
-
-
+        
         if (get_player()->turn) {
-            
             cursor_init();
-            // players_turn();
-            PORTC |= (1 << 2);
+            players_turn();
+            
+        } else {
+            opponents_turn();
+            
+            // while (!ir_uart_read_ready_p()) {
+            //     pacer_wait();
+            //     tinygl_update();
+            // }
+            // PORTC |= (1 << 2);
+            
+            
         }
 
-
         tinygl_update();
-
-
-
-        /* TODO: Transmit the character over IR on a NAVSWITCH_PUSH
-           event.  */
-        
-        // if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
-        //     ir_uart_putc(character);
-        // }
-
-        // if (ir_uart_read_ready_p ())
-        // {
-        //     character = ir_uart_getc ();
-        //     // Process the received byte.
-        // }
-        // if (character >= 65 && character <= 90) {
-        // }
-        
     }
 
     return 0;
 }
 
-
+// while (!ir_uart_read_ready_p()) {
+//     pacer_wait();
+//     tinygl_update();
+// }
+// PORTC |= (1 << 2);

@@ -16,7 +16,7 @@ all: game.out
 
 
 # Compile: create object files from C source files.
-game.o: game.c ../../drivers/avr/system.h
+game.o: game.c ../../drivers/avr/system.h ../../utils/pacer.h ../../drivers/navswitch.h ../../drivers/avr/ir_uart.h ../../utils/tinygl.h ../../fonts/font5x7_1.h cursor.h player.h communication.h fleet.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 system.o: ../../drivers/avr/system.c ../../drivers/avr/system.h
@@ -58,19 +58,19 @@ pacer.o: ../../utils/pacer.c ../../drivers/avr/system.h ../../drivers/avr/timer.
 tinygl.o: ../../utils/tinygl.c ../../drivers/avr/system.h ../../drivers/display.h ../../utils/font.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-fleet.o: fleet.c fleet.h
+fleet.o: fleet.c fleet.h ../../drivers/avr/system.h matrix.h ../../utils/tinygl.h ../../utils/pacer.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-cursor.o: cursor.c cursor.h
+cursor.o: cursor.c cursor.h matrix.h ../../utils/tinygl.h ../../drivers/navswitch.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-player.0: player.c player.h
+player.o: player.c player.h ../../drivers/navswitch.h ../../drivers/avr/system.h attack.h ../../utils/tinygl.h fleet.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h cursor.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-communication.o: communication.c communication.h
+communication.o: communication.c communication.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-attack.o: attack.c attack.h
+attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 # Link: create ELF output file from object files.
