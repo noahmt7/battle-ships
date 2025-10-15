@@ -90,15 +90,19 @@ int main (void)
 
     player_init();
     determine_start();
+
     // cursor_init();
     // tinygl_clear();
     // tinygl_update();
 
+    DDRC |= (1 << 2);
+    
     while (1)
     {
-        // DDRC |= (1 << 2);
         
-        // pacer_wait();
+        // PORTC |= (1 << 2);
+        pacer_wait();
+        
         
         // navswitch_update();
         // update_cursor_position();
