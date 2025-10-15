@@ -22,22 +22,12 @@ void send_bomb() {
     ir_uart_putc(bomb_position);
 }
 
-Bomb_Position receive_bomb() {
-    Bomb_Position bomb_position;
-    bool received = false;
-
-    while (!received) {
-        pacer_wait();
-        tinygl_update();
-        navswitch_update();
-
-        if (ir_uart_read_ready_p()) {
-            uint8_t packed = ir_uart_getc();
-            bomb_position.x = packed & 0x07;
-            bomb_position.y = packed >> 3;
-            received = true;
-        }
+bool try_receive_bomb(Bomb_Position* bomb_position)
+{
+    if (ir_uart_read_ready_p()) {
+        uint8_t packed = ir_uart_getc();
+        *bomb_position = unpack_bomb(packed);
+        return true;
     }
-
-    return bomb_position;
+    return false;
 }

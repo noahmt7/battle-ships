@@ -135,9 +135,11 @@ int main (void)
         cursor_flash_update();
         
         if (get_player()->turn) {
+            cursor_init();
             players_turn();
         } else {
             opponents_turn();
+            
         }
 
         tinygl_update();

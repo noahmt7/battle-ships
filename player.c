@@ -16,8 +16,7 @@ void player_init() {
 
 void players_turn() {
     PORTC |= (1 << 2);
-    cursor_init();
-    while (get_player()->turn) {
+    while (player.turn) {
         pacer_wait();
         update_cursor_position();
         navswitch_update();
@@ -25,7 +24,7 @@ void players_turn() {
         if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
             send_bomb();
             PORTC &= ~(1 << 2);
-            get_player()->turn = false;
+            player.turn = false;
             tinygl_clear();
             
         }
@@ -33,14 +32,24 @@ void players_turn() {
     }
 }
 
-void opponents_turn() {
+void opponents_turn(void)
+{
+    PORTC &= ~(1 << 2);
+    Bomb_Position bomb;
 
-    Bomb_Position bomb_position = receive_bomb();
-    
-    tinygl_point_t bomb_point = {bomb_position.x, bomb_position.y};
-    tinygl_draw_point(bomb_point, 1);
+    while (!player.turn) {
+        pacer_wait();
+        display_fleet();
+        tinygl_update();
 
-    tinygl_update();
+        if (try_receive_bomb(&bomb)) {
+            tinygl_point_t p = {bomb.x, bomb.y};
+            tinygl_draw_point(p, 1);
+            tinygl_update();
+
+            player.turn = true;
+        }
+    }
 }
 
 Player* get_player(void)
