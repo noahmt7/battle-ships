@@ -91,7 +91,7 @@ int main (void)
     player_init();
     determine_start();
 
-    // cursor_init();
+    cursor_init();
     // tinygl_clear();
     // tinygl_update();
 
@@ -104,18 +104,20 @@ int main (void)
         pacer_wait();
         
         
-        // navswitch_update();
-        // update_cursor_position();
+        navswitch_update();
+        update_cursor_position();
+        cursor_flash_update();
+
 
         if (get_player()->turn) {
             
-            // cursor_init();
+            cursor_init();
             // players_turn();
             PORTC |= (1 << 2);
         }
 
 
-        // tinygl_update();
+        tinygl_update();
 
 
 
