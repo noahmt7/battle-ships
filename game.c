@@ -125,10 +125,6 @@ int main (void)
 
     determine_start();
 
-    // cursor_init();
-    // tinygl_clear();
-    // tinygl_update();
-
     DDRC |= (1 << 2);
     
     while (1)
@@ -142,30 +138,11 @@ int main (void)
             PORTC |= (1 << 2);
             // cursor_init();
             players_turn();
-            
         } else {
             opponents_turn();
         }
 
-
-        // tinygl_update();
-
-
-
-        /* TODO: Transmit the character over IR on a NAVSWITCH_PUSH
-           event.  */
-        
-        // if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
-        //     ir_uart_putc(character);
-        // }
-
-        // if (ir_uart_read_ready_p ())
-        // {
-        //     character = ir_uart_getc ();
-        //     // Process the received byte.
-        // }
-        // if (character >= 65 && character <= 90) {
-        // }
+        tinygl_update();
         
     }
 

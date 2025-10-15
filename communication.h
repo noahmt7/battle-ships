@@ -5,6 +5,6 @@
 
 void send_number(uint8_t number);
 
-int8_t recieve_number(void);
+uint8_t recieve_number(void);
 
 #endif /* COMMUNICATION_H  */

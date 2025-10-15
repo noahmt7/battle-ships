@@ -14,6 +14,6 @@ Bomb_Position unpack_bomb(uint8_t bomb);
 
 void send_bomb(void);
 
-void recieve_bomb(uint8_t bomb);
+Bomb_Position receive_bomb(void);
 
 #endif /* ATTACK_H  */
