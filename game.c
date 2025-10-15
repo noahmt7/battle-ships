@@ -19,6 +19,7 @@ Description:
 #include "../fonts/font5x7_1.h"
 #include "cursor.h"
 #include "player.h"
+#include "communication.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -58,6 +59,22 @@ void display_message(const char *message)
     tinygl_update();
 }
 
+void determine_start()
+{
+    Player* player_p = get_player();
+
+    int8_t players_number = seed;
+    int8_t opponents_number = seed;
+
+    while (players_number == opponents_number) {
+        send_number(players_number);
+
+        opponents_number = recieve_number();
+    }
+
+    player_p->turn = (players_number > opponents_number);
+}
+
 int main (void)
 {
     system_init();
@@ -72,18 +89,31 @@ int main (void)
     fleet_init();
 
     player_init();
-    cursor_init();
+    determine_start();
+    // cursor_init();
+    // tinygl_clear();
+    // tinygl_update();
 
     while (1)
     {
-        DDRC |= (1 << 2);
-        PORTC |= (1 << 2);
+        // DDRC |= (1 << 2);
+        
+        // pacer_wait();
+        
+        // navswitch_update();
+        // update_cursor_position();
 
-        pacer_wait();
+        if (get_player()->turn) {
+            
+            // cursor_init();
+            // players_turn();
+            PORTC |= (1 << 2);
+        }
 
-        tinygl_update();
-        navswitch_update();
-        update_cursor_position();
+
+        // tinygl_update();
+
+
 
         /* TODO: Transmit the character over IR on a NAVSWITCH_PUSH
            event.  */

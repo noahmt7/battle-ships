@@ -7,19 +7,19 @@ static Cursor_Position cursor;
 
 void remove_cursor_on_matrix()
 {
-    tinygl_point_t cursor_point = { cursor.x, cursor.y };
+    tinygl_point_t cursor_point = {cursor.x, cursor.y};
     tinygl_draw_point(cursor_point, 0);
 }
 
 void add_cursor_on_matrix()
 {
-    tinygl_point_t cursor_point = { cursor.x, cursor.y };
+    tinygl_point_t cursor_point = {cursor.x, cursor.y};
     tinygl_draw_point(cursor_point, 1);
 }
 
 void update_cursor_position()
 {
-    Cursor_Position* position = &cursor;
+    Cursor_Position* position = get_cursor();
     if (navswitch_push_event_p (NAVSWITCH_NORTH)) {
         if (position->y > 0) {
             remove_cursor_on_matrix();
@@ -51,6 +51,11 @@ void update_cursor_position()
             add_cursor_on_matrix();
         }
     }
+}
+
+Cursor_Position* get_cursor()
+{
+    return &cursor;
 }
 
 void cursor_init()

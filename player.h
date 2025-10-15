@@ -10,4 +10,8 @@ typedef struct {
 
 void player_init(void);
 
+void players_turn();
+
+Player* get_player(void);
+
 #endif /* PLAYER_H  */

@@ -112,10 +112,6 @@ bool create_ship(Fleet* fleet, Ship* ship, int8_t length)
             attempts++;
         }
     }
-
-    if (attempts >= 1000) {
-        PORTC |= (1 << 2);
-    }
     return ship_placed;
 }
 
