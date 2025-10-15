@@ -124,8 +124,6 @@ Fleet* get_fleet() {
 }
 
 void display_fleet() {
-    tinygl_clear();
-
     for (uint8_t i = 0; i < FLEET_SIZE; i++) {
         
         Ship ship = fleet.fleet[i];
