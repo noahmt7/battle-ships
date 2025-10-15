@@ -7,7 +7,7 @@ Description:
 #include <string.h>
 
 #include <stdlib.h>
-#include <time.h> 
+#include <time.h>
 #include <stdio.h>
 #include <avr/io.h>
 
@@ -43,6 +43,9 @@ void display_number(int num)
 
 void display_message(const char *message)
 {
+    tinygl_clear();
+    tinygl_update();
+
     tinygl_font_set(&font5x7_1);
     tinygl_text_speed_set(MESSAGE_RATE);
     tinygl_text_mode_set(TINYGL_TEXT_MODE_SCROLL);
@@ -52,28 +55,55 @@ void display_message(const char *message)
         pacer_wait();
         navswitch_update();
         tinygl_update();
-        seed++;
+        
+        seed = (seed + 7) ^ (seed << 3);
     }
 
     tinygl_clear();
     tinygl_update();
 }
 
-void determine_start()
+void random_delay()
+{
+    int delay_cycles = (rand() % 80) + 10;
+    for (int i = 0; i < delay_cycles; i++) {
+        pacer_wait();
+    }
+}
+
+void determine_start(void)
 {
     Player* player_p = get_player();
 
-    int8_t players_number = seed;
-    int8_t opponents_number = seed;
+    random_delay();
 
-    while (players_number == opponents_number) {
-        send_number(players_number);
+    uint8_t player_number, opponent_number;
+    bool confirmed = false;
 
-        opponents_number = recieve_number();
+    while (!confirmed) {
+        player_number = rand() % 255;
+        send_number(player_number);
+        opponent_number = recieve_number();
+
+        if (player_number == opponent_number) {
+            random_delay();
+            continue;
+        }
+
+        bool player_starts = (player_number > opponent_number);
+        send_number(player_starts);
+        bool opponent_agrees = recieve_number();
+
+        if (player_starts == opponent_agrees) {
+            confirmed = true;
+            player_p->turn = player_starts;
+        } else {
+            random_delay();
+        }
     }
-
-    player_p->turn = (players_number > opponents_number);
 }
+
+
 
 int main (void)
 {
@@ -89,6 +119,10 @@ int main (void)
     fleet_init();
 
     player_init();
+
+    tinygl_clear();
+    tinygl_update();
+
     determine_start();
 
     // cursor_init();
@@ -99,19 +133,18 @@ int main (void)
     
     while (1)
     {
-        
-        // PORTC |= (1 << 2);
         pacer_wait();
         
-        
-        // navswitch_update();
+        navswitch_update();
         // update_cursor_position();
 
         if (get_player()->turn) {
-            
-            // cursor_init();
-            // players_turn();
             PORTC |= (1 << 2);
+            // cursor_init();
+            players_turn();
+            
+        } else {
+            opponents_turn();
         }
 
 

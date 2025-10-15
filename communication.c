@@ -1,3 +1,4 @@
+#include "communication.h"
 #include "ir_uart.h"
 
 void send_number(uint8_t number) {

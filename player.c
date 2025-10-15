@@ -13,17 +13,24 @@ void player_init() {
 
 void players_turn() {
     DDRC |= (1 << 2);
+    cursor_init();
     while (get_player()->turn) {
         pacer_wait();
         update_cursor_position();
+        navswitch_update();
 
         if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
-            PORTC |= (1 << 2);
+            PORTC &= ~(1 << 2);
             send_bomb();
             // get_player()->turn = false;
         }
         tinygl_update();
     }
+}
+
+void opponents_turn() {
+    tinygl_clear();
+    tinygl_update();
 }
 
 Player* get_player(void)

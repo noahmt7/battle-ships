@@ -12,6 +12,8 @@ void player_init(void);
 
 void players_turn();
 
+void opponents_turn(void);
+
 Player* get_player(void);
 
 #endif /* PLAYER_H  */
