@@ -10,7 +10,7 @@ typedef struct {
 
 void player_init(void);
 
-void players_turn();
+void players_turn(void);
 
 void opponents_turn(void);
 

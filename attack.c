@@ -1,6 +1,7 @@
 #include "attack.h"
 #include "cursor.h"
 #include "communication.h"
+#include "ir_uart.h"
 
 #include <stdbool.h>
 #include <avr/io.h>

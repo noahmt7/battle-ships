@@ -1,5 +1,7 @@
 #include "communication.h"
 #include "ir_uart.h"
+#include "pacer.h"
+#include "tinygl.h"
 
 void send_number(uint8_t number) {
     ir_uart_putc(number);

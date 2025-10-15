@@ -15,7 +15,7 @@ void add_cursor_on_matrix(void);
 
 void update_cursor_position(void);
 
-Cursor_Position* get_cursor();
+Cursor_Position* get_cursor(void);
 
 void cursor_init(void);
 

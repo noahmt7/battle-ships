@@ -33,11 +33,11 @@ enum Direction {
 
 void fleet_init(void);
 
-Fleet* get_fleet();
+Fleet* get_fleet(void);
 
 bool create_ship(Ship* ship, int8_t length);
 
-void display_fleet();
+void display_fleet(void);
 
 bool ship_fits(Coord root_coord, enum Direction direction, int8_t length);
 

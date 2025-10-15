@@ -4,6 +4,7 @@
 #include <time.h> 
 #include "matrix.h"
 #include "tinygl.h"
+#include "pacer.h"
 
 static Fleet fleet;
 

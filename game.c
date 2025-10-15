@@ -16,10 +16,11 @@ Description:
 #include "navswitch.h"
 #include "ir_uart.h"
 #include "tinygl.h"
-#include "../fonts/font5x7_1.h"
+#include "font5x7_1.h"
 #include "cursor.h"
 #include "player.h"
 #include "communication.h"
+#include "fleet.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -42,7 +43,7 @@ void display_number(int num)
     tinygl_text(buffer);
 }
 
-void wait_for_start_signal()
+void wait_for_start_signal(void)
 {
     tinygl_clear();
     tinygl_update();
@@ -81,7 +82,7 @@ void wait_for_start_signal()
     tinygl_update();
 }
 
-void random_delay()
+void random_delay(void)
 {
     int delay_cycles = (rand() % 80) + 10;
     for (int i = 0; i < delay_cycles; i++) {
@@ -89,7 +90,7 @@ void random_delay()
     }
 }
 
-void determine_start()
+void determine_start(void)
 {
     Player* player_p = get_player();
     uint8_t my_number = rand() % 255;

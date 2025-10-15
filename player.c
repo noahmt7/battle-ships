@@ -4,6 +4,9 @@
 #include "attack.h"
 #include "tinygl.h"
 #include "fleet.h"
+#include "ir_uart.h"
+#include "pacer.h"
+#include "cursor.h"
 
 #include <avr/io.h>
 
