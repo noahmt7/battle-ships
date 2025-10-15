@@ -29,6 +29,7 @@ Description:
 
 // Static??
 static int8_t seed;
+static bool player_is_initiator = false;
 
 // For testing purposes
 void display_number(int num)
@@ -41,7 +42,7 @@ void display_number(int num)
     tinygl_text(buffer);
 }
 
-void display_message(const char *message)
+void wait_for_start_signal()
 {
     tinygl_clear();
     tinygl_update();
@@ -49,13 +50,30 @@ void display_message(const char *message)
     tinygl_font_set(&font5x7_1);
     tinygl_text_speed_set(MESSAGE_RATE);
     tinygl_text_mode_set(TINYGL_TEXT_MODE_SCROLL);
-    tinygl_text(message);
+    tinygl_text("Battle Dingys, Press nav");
 
-    while (!navswitch_push_event_p(NAVSWITCH_PUSH)) {
+    
+    bool decided = false;
+
+    while (!decided) {
         pacer_wait();
         navswitch_update();
         tinygl_update();
-        
+
+        if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
+            player_is_initiator = true;
+            send_number(0xAA);
+            decided = true;
+        }
+
+        if (ir_uart_read_ready_p()) {
+            uint8_t c = ir_uart_getc();
+            if (c == 0xAA) {
+                player_is_initiator = false;
+                decided = true;
+            }
+        }
+
         seed = (seed + 7) ^ (seed << 3);
     }
 
@@ -71,36 +89,22 @@ void random_delay()
     }
 }
 
-void determine_start(void)
+void determine_start()
 {
     Player* player_p = get_player();
+    uint8_t my_number = rand() % 255;
+    uint8_t opponent_number;
 
-    random_delay();
-
-    uint8_t player_number, opponent_number;
-    bool confirmed = false;
-
-    while (!confirmed) {
-        player_number = rand() % 255;
-        send_number(player_number);
+    if (player_is_initiator) {
+        send_number(my_number);
         opponent_number = recieve_number();
-
-        if (player_number == opponent_number) {
-            random_delay();
-            continue;
-        }
-
-        bool player_starts = (player_number > opponent_number);
-        send_number(player_starts);
-        bool opponent_agrees = recieve_number();
-
-        if (player_starts == opponent_agrees) {
-            confirmed = true;
-            player_p->turn = player_starts;
-        } else {
-            random_delay();
-        }
+    } else {
+        opponent_number = recieve_number();
+        send_number(my_number);
     }
+
+    bool player_start = (my_number > opponent_number);
+    player_p->turn = player_start;
 }
 
 
@@ -112,19 +116,14 @@ int main (void)
     tinygl_init(PACER_RATE);
     navswitch_init();
     ir_uart_init();
+    player_init();
     
-    display_message("Battle Dingys, Press nav");
+    wait_for_start_signal();
 
     srand(seed);
     fleet_init();
-
-    player_init();
-
-    //tinygl_clear();
-    //tinygl_update();
-
     determine_start();
-
+    
     DDRC |= (1 << 2);
     
     while (1)
@@ -134,17 +133,14 @@ int main (void)
         navswitch_update();
         update_cursor_position();  
         cursor_flash_update();
-
+        
         if (get_player()->turn) {
-            PORTC |= (1 << 2);
-            // cursor_init();
             players_turn();
         } else {
             opponents_turn();
         }
 
         tinygl_update();
-        
     }
 
     return 0;

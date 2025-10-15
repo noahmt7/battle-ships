@@ -19,10 +19,6 @@ Bomb_Position unpack_bomb(uint8_t bomb) {
 
 void send_bomb() {
     uint8_t bomb_position = pack_bomb();
-    while (!ir_uart_write_ready_p()) {
-        pacer_wait();
-        tinygl_update();
-    }
     ir_uart_putc(bomb_position);
 }
 

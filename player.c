@@ -15,6 +15,7 @@ void player_init() {
 }
 
 void players_turn() {
+    PORTC |= (1 << 2);
     cursor_init();
     while (get_player()->turn) {
         pacer_wait();
@@ -33,10 +34,6 @@ void players_turn() {
 }
 
 void opponents_turn() {
-    PORTC |= (1 << 2);
-
-    tinygl_clear();
-    tinygl_update();
 
     Bomb_Position bomb_position = receive_bomb();
     

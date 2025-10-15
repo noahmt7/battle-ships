@@ -5,6 +5,8 @@
 #include "matrix.h"
 #include "tinygl.h"
 
+static Fleet fleet;
+
 bool within_matrix(Coord root_coord, enum Direction direction, int8_t length) {
     int8_t x_coord = root_coord.x;
     int8_t y_coord = root_coord.y;
@@ -115,23 +117,35 @@ bool create_ship(Fleet* fleet, Ship* ship, int8_t length)
     return ship_placed;
 }
 
-void fleet_init(void)
-{
-    // DDRC |= (1 << 2);
+Fleet* get_fleet() {
+    return &fleet;
+}
 
-    Fleet fleet = { .num_ships_placed = 0 };
-    int8_t lengths[FLEET_SIZE] = {2, 2, 1};
-    
-    for (int8_t i = 0; i < FLEET_SIZE; i++) {
+void display_fleet() {
+    Fleet* fleet = get_fleet();
 
-        Ship ship;
-        create_ship(&fleet, &ship, lengths[i]);
+    for (uint8_t i = 0; i < FLEET_SIZE; i++) {
+        
+        Ship ship = fleet->fleet[i];
 
         for (int8_t i = 0; i < ship.length; i++) {
             tinygl_point_t point = { ship.coords[i].x, ship.coords[i].y };
             tinygl_draw_point(point, 1);
         }
     }
+}
+
+void fleet_init(void)
+{
+    get_fleet()->num_ships_placed = 0;
+    int8_t lengths[FLEET_SIZE] = {2, 2, 1};
+    
+    for (int8_t i = 0; i < FLEET_SIZE; i++) {
+        Ship ship;
+        create_ship(&fleet, &ship, lengths[i]);
+    }
+
+    display_fleet();
 
     for (int i = 0; i < 2500; i++) {
         pacer_wait();
