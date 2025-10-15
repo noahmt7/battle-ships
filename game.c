@@ -120,12 +120,12 @@ int main (void)
 
     player_init();
 
-    tinygl_clear();
-    tinygl_update();
+    //tinygl_clear();
+    //tinygl_update();
 
-    determine_start();
+    // determine_start();
 
-    // cursor_init();
+    cursor_init();
     // tinygl_clear();
     // tinygl_update();
 
@@ -136,19 +136,23 @@ int main (void)
         pacer_wait();
         
         navswitch_update();
-        // update_cursor_position();
+        update_cursor_position();  
+        cursor_flash_update();
 
-        if (get_player()->turn) {
-            PORTC |= (1 << 2);
-            // cursor_init();
-            players_turn();
+        // if (get_player()->turn) {
             
-        } else {
-            opponents_turn();
-        }
+        //     //cursor_init();    
+        //     // players_turn();
+        //     PORTC |= (1 << 2);
+        //     //cursor_init();
+        //     players_turn();
+            
+        // } else {
+        //     opponents_turn();
+        // }
 
 
-        // tinygl_update();
+        tinygl_update();
 
 
 

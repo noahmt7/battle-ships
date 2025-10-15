@@ -19,4 +19,6 @@ Cursor_Position* get_cursor();
 
 void cursor_init(void);
 
+void cursor_flash_update(void);
+
 #endif /* CURSOR_H  */

@@ -64,3 +64,21 @@ void cursor_init()
     cursor.y = 3;
     add_cursor_on_matrix();
 }
+
+// make cursor flash
+
+static int flash_cursor_counter = 0;
+static int flash_state = 1;
+#define FLASH_RATE 20
+
+void cursor_flash_update(void)
+{
+    flash_cursor_counter++;
+    if (flash_cursor_counter >= FLASH_RATE) {
+        flash_cursor_counter = 0;
+        flash_state = !flash_state;
+
+        tinygl_point_t cursor_point = {cursor.x, cursor.y};
+        tinygl_draw_point(cursor_point, flash_state);
+    }
+}
