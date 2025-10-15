@@ -128,6 +128,7 @@ int main (void)
     
     while (1)
     {
+        
         pacer_wait();
         
         navswitch_update();
@@ -137,8 +138,16 @@ int main (void)
         if (get_player()->turn) {
             cursor_init();
             players_turn();
+            
         } else {
             opponents_turn();
+            
+            // while (!ir_uart_read_ready_p()) {
+            //     pacer_wait();
+            //     tinygl_update();
+            // }
+            // PORTC |= (1 << 2);
+            
             
         }
 
@@ -148,4 +157,8 @@ int main (void)
     return 0;
 }
 
-
+// while (!ir_uart_read_ready_p()) {
+//     pacer_wait();
+//     tinygl_update();
+// }
+// PORTC |= (1 << 2);

@@ -35,24 +35,64 @@ void players_turn() {
 
 void opponents_turn(void)
 {
-    PORTC &= ~(1 << 2);
-    Bomb_Position bomb;
+    // PORTC &= ~(1 << 2);
+    // Bomb_Position bomb;
 
-    tinygl_clear();
-    display_fleet();
-    tinygl_update();
+    // tinygl_clear();
+    // display_fleet();
+    // tinygl_update();
 
-    while (!player.turn) {
+    
+
+    // if (ir_uart_read_ready_p()) {
+    //     ir_uart_getc();
+    // }
+
+    // if (ir_uart_read_ready_p()) {
+        // Read once, but only if truly ready
+        // uint8_t dummy = ir_uart_getc();
+        // (void)dummy; // discard unused byte
+    // }
+    
+    while (!ir_uart_read_ready_p()) {
         pacer_wait();
         tinygl_update();
-
-        if (try_receive_bomb(&bomb)) {
-            tinygl_point_t p = {bomb.x, bomb.y};
-            tinygl_draw_point(p, 1);
-            tinygl_update();
-            player.turn = true;
-        }
     }
+
+    PORTC |= (1 << 2);
+
+    // PORTC |= (1 << 2);
+
+    // while (!ir_uart_read_ready_p()) {
+    //     pacer_wait();
+    //     tinygl_update();
+    // }
+    
+    // while (!ir_uart_read_ready_p()) {
+    //     pacer_wait();
+    //     tinygl_update();
+    // }
+
+    
+
+    // while (!player.turn) {
+    //     pacer_wait();
+    //     tinygl_update();
+
+    //     // while (!ir_uart_read_ready_p()) {
+    //     //     pacer_wait();
+    //     //     tinygl_update();
+    //     // }
+    //     // PORTC |= (1 << 2);
+
+
+    //     // if (try_receive_bomb(&bomb)) {
+    //     //     tinygl_point_t p = {bomb.x, bomb.y};
+    //     //     tinygl_draw_point(p, 1);
+    //     //     tinygl_update();
+    //     //     player.turn = true;
+    //     // }
+    // }
 
 }
 
