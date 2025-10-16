@@ -21,6 +21,7 @@ Description:
 #include "player.h"
 #include "communication.h"
 #include "fleet.h"
+#include "wait.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -129,24 +130,14 @@ int main (void)
     
     while (1)
     {
-        
         pacer_wait();
-        
         navswitch_update();
-        update_cursor_position();  
 
         if (get_fleet()->sunk) {
             get_player()->winner = false;
+            tinygl_clear();
             send_number(0xFF);
             break;
-        }
-
-        if (ir_uart_read_ready_p()) {
-            uint8_t signal = ir_uart_getc();
-            if (signal == 0xFF) {
-                get_player()->winner = true;
-                break;
-            }
         }
         
         if (get_player()->turn) {
@@ -158,8 +149,16 @@ int main (void)
                 players_turn();
             }
         }
-
+        
         if (!get_player()->turn) {
+            if (ir_uart_read_ready_p()) {
+                uint8_t signal = ir_uart_getc();
+                if (signal == 0xFF) {
+                    get_player()->winner = true;
+                    break;
+                }
+            }
+
             PORTC &= ~(1 << 2);
             Bomb_Position bomb;
 
@@ -176,9 +175,14 @@ int main (void)
         tinygl_update();
     }
 
-    // if (get_player()->winner) {
-        
-    // }
+    tinygl_clear();
+    tinygl_update();
+
+    PORTC &= ~(1 << 2);
+
+    if (get_player()->winner) {
+        PORTC |= (1 << 2);
+    }
 
     return 0;
 }
