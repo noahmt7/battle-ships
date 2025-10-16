@@ -45,4 +45,6 @@ bool within_matrix(Coord root_coord, enum Direction direction, int8_t length);
 
 bool ship_overlap(Coord root_coord, enum Direction direction, int8_t length);
 
+void check_ship_sunk(Ship* ship);
+
 #endif /* FLEET_H  */

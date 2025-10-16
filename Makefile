@@ -58,23 +58,26 @@ pacer.o: ../../utils/pacer.c ../../drivers/avr/system.h ../../drivers/avr/timer.
 tinygl.o: ../../utils/tinygl.c ../../drivers/avr/system.h ../../drivers/display.h ../../utils/font.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-fleet.o: fleet.c fleet.h ../../drivers/avr/system.h matrix.h ../../utils/tinygl.h ../../utils/pacer.h
+fleet.o: fleet.c fleet.h ../../drivers/avr/system.h matrix.h ../../utils/tinygl.h ../../utils/pacer.h wait.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 cursor.o: cursor.c cursor.h matrix.h ../../utils/tinygl.h ../../drivers/navswitch.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-player.o: player.c player.h ../../drivers/navswitch.h ../../drivers/avr/system.h attack.h ../../utils/tinygl.h fleet.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h cursor.h
+player.o: player.c player.h ../../drivers/navswitch.h ../../drivers/avr/system.h attack.h ../../utils/tinygl.h fleet.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h cursor.h communication.h wait.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 communication.o: communication.c communication.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h
+attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h fleet.h
+	$(CC) -c $(CFLAGS) $< -o $@
+
+wait.o: wait.c wait.h ../../utils/pacer.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 # Link: create ELF output file from object files.
-game.out: game.o system.o ir_uart.o pio.o prescale.o timer.o timer0.o usart1.o display.o ledmat.o navswitch.o font.o pacer.o tinygl.o fleet.o cursor.o player.o communication.o attack.o
+game.out: game.o system.o ir_uart.o pio.o prescale.o timer.o timer0.o usart1.o display.o ledmat.o navswitch.o font.o pacer.o tinygl.o fleet.o cursor.o player.o communication.o attack.o wait.o
 	$(CC) $(CFLAGS) $^ -o $@ -lm
 	$(SIZE) $@
 

@@ -137,19 +137,12 @@ int main (void)
         cursor_flash_update();
         
         if (get_player()->turn) {
-            cursor_init();
             players_turn();
             
-        } else {
+        }
+
+        if (!get_player()->turn) {
             opponents_turn();
-            
-            // while (!ir_uart_read_ready_p()) {
-            //     pacer_wait();
-            //     tinygl_update();
-            // }
-            // PORTC |= (1 << 2);
-            
-            
         }
 
         tinygl_update();
@@ -157,9 +150,3 @@ int main (void)
 
     return 0;
 }
-
-// while (!ir_uart_read_ready_p()) {
-//     pacer_wait();
-//     tinygl_update();
-// }
-// PORTC |= (1 << 2);

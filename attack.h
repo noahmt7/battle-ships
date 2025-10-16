@@ -13,8 +13,10 @@ uint8_t pack_bomb(void);
 
 Bomb_Position unpack_bomb(uint8_t bomb);
 
-void send_bomb(void);
+Bomb_Position send_bomb(void);
 
 bool try_receive_bomb(Bomb_Position* bomb_position);
+
+bool ship_hit(Bomb_Position* bomb_position);
 
 #endif /* ATTACK_H  */

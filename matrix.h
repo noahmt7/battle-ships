@@ -3,5 +3,6 @@
 
 #define MATRIX_COLUMNS 5
 #define MATRIX_ROWS 7
+#define MAX_BOMBS MATRIX_COLUMNS*MATRIX_ROWS
 
 #endif /* MATRIX_H  */

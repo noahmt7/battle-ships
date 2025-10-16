@@ -7,30 +7,42 @@
 #include "ir_uart.h"
 #include "pacer.h"
 #include "cursor.h"
+#include "communication.h"
+#include "wait.h"
 
 #include <avr/io.h>
-
 
 static Player player;
 
 void player_init() {
     player.turn = false;
     player.winner = false;
+    player.num_sent_bombs = 0;
+    player.num_received_bombs = 0;
 }
 
 void players_turn() {
     PORTC |= (1 << 2);
+    cursor_init();
     while (player.turn) {
         pacer_wait();
         update_cursor_position();
         navswitch_update();
 
         if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
-            send_bomb();
-            PORTC &= ~(1 << 2);
-            player.turn = false;
-            tinygl_clear();
-            
+            if (not_in_send_bombs()) {
+                Bomb_Position bomb = send_bomb();
+                player.sent_bombs[player.num_sent_bombs] = bomb;
+                uint8_t hit = recieve_number();
+                if (hit == 1) {
+                    // FLASH LED
+                    wait(3);
+                }
+                PORTC &= ~(1 << 2);
+                player.num_sent_bombs++;
+                player.turn = false;
+                tinygl_clear();
+            }
         }
         tinygl_update();
     }
@@ -50,10 +62,11 @@ void opponents_turn(void)
         tinygl_update();
 
         if (try_receive_bomb(&bomb)) {
-            tinygl_point_t p = {bomb.x, bomb.y};
-            tinygl_draw_point(p, 1);
-            tinygl_update();
+            player.received_bombs[player.num_received_bombs] = bomb;
+            ship_hit(&bomb);
+            player.num_received_bombs++;
             player.turn = true;
+            tinygl_update();
         }
     }
 
@@ -62,4 +75,16 @@ void opponents_turn(void)
 Player* get_player(void)
 {
     return &player;
+}
+
+bool not_in_send_bombs()
+{
+    Cursor_Position* cursor = get_cursor();
+
+    for (uint8_t i = 0; i < player.num_sent_bombs; i++) {
+        if (cursor->x == player.sent_bombs[i].x && cursor->y == player.sent_bombs[i].y) {
+            return false;
+        }
+    }
+    return true;
 }

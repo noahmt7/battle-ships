@@ -5,6 +5,7 @@
 #include "matrix.h"
 #include "tinygl.h"
 #include "pacer.h"
+#include "wait.h"
 
 static Fleet fleet;
 
@@ -138,6 +139,17 @@ void display_fleet() {
      tinygl_update();
 }
 
+void check_ship_sunk(Ship* ship)
+{
+    for (uint8_t i = 0; i < (ship->length - 1); i++) {
+        if (!ship->coords[i].hit) {
+            return;
+        }
+    }
+    ship->sunk = true;
+}
+
+
 void fleet_init(void)
 {
     fleet.num_ships_placed = 0;
@@ -150,9 +162,12 @@ void fleet_init(void)
 
     display_fleet();
 
-    for (int i = 0; i < 2500; i++) {
-        pacer_wait();
-        tinygl_update();
-    }
+    // for (int i = 0; i < 2500; i++) {
+    //     pacer_wait();
+    //     tinygl_update();
+    // }
+
+    wait(5);
+
     tinygl_clear();
 }
