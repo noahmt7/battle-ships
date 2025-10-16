@@ -12,16 +12,6 @@
 
 #include <avr/io.h>
 
-void flash_blue_led(int duration_cycle)
-{
-    PORTC |= ( 1 << 2);
-    for (int i = 0; duration_cycle; i++) {
-        pacer_wait();
-        tinygl_update();
-    }
-    PORTC &= ~( 1 << 2);
-}
-
 static Player player;
 
 void player_init() {

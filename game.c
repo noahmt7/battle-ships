@@ -10,6 +10,7 @@ Description:
 #include <time.h>
 #include <stdio.h>
 #include <avr/io.h>
+#include <timer.h>
 
 #include "system.h"
 #include "pacer.h"
@@ -27,6 +28,8 @@ Description:
 #define TINYGL_SPEED_INTERVAL 10.0
 #define MATRIX_COLUMNS 5
 #define MATRIX_ROWS 7
+#define FLASH_DURATION 1500
+#define FLASH_INTERVAL 25
 
 // Static??
 static int8_t seed;
@@ -108,7 +111,20 @@ void determine_start(void)
     player_p->turn = player_start;
 }
 
-
+void flash_blue_led(void)
+{
+    DDRC |= (1 << 2);
+    int counter = 0;
+    for (int i = 0; i < FLASH_DURATION; i++) {
+        pacer_wait();
+        counter++;
+        if (counter >= FLASH_INTERVAL) {
+            PORTC ^= (1 << 2);
+            counter = 0;
+        }
+    }
+    PORTC &= ~( 1 << 2);
+}
 
 int main (void)
 {
@@ -124,6 +140,8 @@ int main (void)
     srand(seed);
     fleet_init();
     determine_start();
+
+    flash_blue_led();   //testing blue led flash
     
     DDRC |= (1 << 2);
     
