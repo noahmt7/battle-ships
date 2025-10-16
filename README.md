@@ -25,4 +25,4 @@ Once a full dinghy is hit the blue LED will flash fast, stop and then flash agai
 The game ends once a player has hit all opponents's dinghies.
 
 AI statement: 
-AI tools were used to determine the program structure and detect potential code smells.
+AI tools like ChatGPT were used to determine the program structure and detect potential code smells.
