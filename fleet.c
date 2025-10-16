@@ -139,7 +139,6 @@ void display_fleet() {
      tinygl_update();
 }
 
-// No params?
 void check_ship_sunk(Ship* ship)
 {
     for (uint8_t i = 0; i < (ship->length); i++) {
@@ -148,19 +147,18 @@ void check_ship_sunk(Ship* ship)
         }
     }
     ship->sunk = true;
-    check_fleet_sunk(&fleet);
+    check_fleet_sunk();
 }
 
-// No params?
-void check_fleet_sunk(Fleet* fleet)
+void check_fleet_sunk()
 {
-    for (uint8_t i = 0; i < fleet->num_ships_placed; i++) {
-        if (!fleet->fleet[i].sunk) {
+    for (uint8_t i = 0; i < fleet.num_ships_placed; i++) {
+        if (!fleet.fleet[i].sunk) {
             return;
         }
     }
     
-    fleet->sunk = true;
+    (&fleet)->sunk = true;
 }
 
 

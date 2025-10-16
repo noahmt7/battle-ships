@@ -22,6 +22,4 @@ bool ship_hit(Bomb_Position* bomb_position);
 
 void draw_bombed_positions(void);
 
-void attack_init(void);
-
 #endif /* ATTACK_H  */

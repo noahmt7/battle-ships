@@ -24,7 +24,6 @@ void player_init() {
     player.winner = false;
     player.num_sent_bombs = 0;
     player.num_received_bombs = 0;
-    attack_init();  // added to initialize bomb tracking
 }
 
 void players_turn() {
@@ -60,7 +59,6 @@ void players_turn() {
 
 void opponents_turn(Bomb_Position bomb)
 {
-    // while (!player.turn) {
     pacer_wait();
     tinygl_update();
 
@@ -71,8 +69,6 @@ void opponents_turn(Bomb_Position bomb)
         player.turn = true;
         tinygl_update();
     }
-    // }
-
 }
 
 Player* get_player(void)

@@ -9,18 +9,6 @@
 #include <avr/io.h>
 #include <string.h>
 
-static bool bombed_positions[MATRIX_ROWS][MATRIX_COLUMNS];
-static uint8_t dim_flash_counter = 0;
-static uint8_t dim_flash_state = 1;
-
-
-#define DIM_FLASH_RATE 20
-
-void attack_init(void)
-{
-    memset(bombed_positions, 0, sizeof(bombed_positions));
-}
-
 uint8_t pack_bomb() {
     Cursor_Position* cursor = get_cursor();
     return ((cursor->y << 3) | cursor->x);
@@ -28,18 +16,10 @@ uint8_t pack_bomb() {
 
 Bomb_Position unpack_bomb(uint8_t bomb) {
     Bomb_Position bomb_position = {bomb & 0x07, bomb >> 3, false};
-    // bomb_position.x = bomb & 0x07;
-    // bomb_position.y = bomb >> 3;
-
     return bomb_position;
 }
 
 Bomb_Position send_bomb() {
-    Cursor_Position* cursor = get_cursor();
-    int x = cursor->x;
-    int y = cursor->y;
-
-    bombed_positions[y][x] = true;
     uint8_t bomb_position = pack_bomb();
     ir_uart_putc(bomb_position);
 
@@ -48,10 +28,10 @@ Bomb_Position send_bomb() {
 
 bool try_receive_bomb(Bomb_Position* bomb_position)
 {
-    
     if (!ir_uart_read_ready_p()) {
         return false;
     }
+    
     uint8_t packed = ir_uart_getc();
     *bomb_position = unpack_bomb(packed);
     return true;
