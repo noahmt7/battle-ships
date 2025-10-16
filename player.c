@@ -27,62 +27,50 @@ void player_init() {
 }
 
 void players_turn() {
-    tinygl_clear();
-    PORTC |= (1 << 2);
-    cursor_init();
+    pacer_wait();
+    navswitch_update();
 
+    update_cursor_position();
+    cursor_flash_update();
+    
+    display_previous_bombs();
 
-    while (player.turn) {
-        pacer_wait();
-        navswitch_update();
-        update_cursor_position();
-        
-        display_previous_bombs();
-
-        if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
-            if (not_in_send_bombs()) {
-                Bomb_Position bomb = send_bomb();
-                player.sent_bombs[player.num_sent_bombs] = bomb;
-                uint8_t hit = recieve_number();
-                if (hit == 1 || hit == 2) {
-                    (&bomb)->hit_ship = true;
+    if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
+        if (not_in_send_bombs()) {
+            Bomb_Position bomb = send_bomb();
+            player.sent_bombs[player.num_sent_bombs] = bomb;
+            uint8_t hit = recieve_number();
+            if (hit == 1 || hit == 2) {
+                (&bomb)->hit_ship = true;
+                flash_blue_led(3);
+                if (hit == 2) {
+                    wait(1);
                     flash_blue_led(3);
-                    if (hit == 2) {
-                        wait(1);
-                        flash_blue_led(3);
-                    }
                 }
-                PORTC &= ~(1 << 2);
-                player.num_sent_bombs++;
-                player.turn = false;
-                tinygl_clear();
             }
+            PORTC &= ~(1 << 2);
+            player.num_sent_bombs++;
+            player.turn = false;
+            tinygl_clear();
         }
-        tinygl_update();
     }
+    tinygl_update();
 }
 
-void opponents_turn(void)
+void opponents_turn(Bomb_Position bomb)
 {
-    PORTC &= ~(1 << 2);
-    Bomb_Position bomb;
-
-    tinygl_clear();
-    display_fleet();
+    // while (!player.turn) {
+    pacer_wait();
     tinygl_update();
 
-    while (!player.turn) {
-        pacer_wait();
+    if (try_receive_bomb(&bomb)) {
+        player.received_bombs[player.num_received_bombs] = bomb;
+        ship_hit(&bomb);
+        player.num_received_bombs++;
+        player.turn = true;
         tinygl_update();
-
-        if (try_receive_bomb(&bomb)) {
-            player.received_bombs[player.num_received_bombs] = bomb;
-            ship_hit(&bomb);
-            player.num_received_bombs++;
-            player.turn = true;
-            tinygl_update();
-        }
     }
+    // }
 
 }
 

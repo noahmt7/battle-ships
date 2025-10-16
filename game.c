@@ -134,19 +134,51 @@ int main (void)
         
         navswitch_update();
         update_cursor_position();  
-        cursor_flash_update();
+
+        if (get_fleet()->sunk) {
+            get_player()->winner = false;
+            send_number(0xFF);
+            break;
+        }
+
+        if (ir_uart_read_ready_p()) {
+            uint8_t signal = ir_uart_getc();
+            if (signal == 0xFF) {
+                get_player()->winner = true;
+                break;
+            }
+        }
         
         if (get_player()->turn) {
-            players_turn();
-            
+            tinygl_clear();
+            PORTC |= (1 << 2);
+            cursor_init();
+
+            while (get_player()->turn) {
+                players_turn();
+            }
         }
 
         if (!get_player()->turn) {
-            opponents_turn();
+            PORTC &= ~(1 << 2);
+            Bomb_Position bomb;
+
+            tinygl_clear();
+            display_fleet();
+            tinygl_update();
+
+            while (!get_player()->turn) {
+                opponents_turn(bomb);
+            }
+            
         }
 
         tinygl_update();
     }
+
+    // if (get_player()->winner) {
+        
+    // }
 
     return 0;
 }
