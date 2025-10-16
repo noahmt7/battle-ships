@@ -1,9 +1,14 @@
-/*
-Put your names, usernames, dates, description of the file etc here
-Author: Noah Mellish-Temple, nme51. Haleemah Sadiyah Mann, hsm95.
-Date: 9-10-2025
-Description: 
-*/
+/**
+ * @file game.c
+ * @author 
+ * Noah Mellish-Temple (nme51), Haleemah Sadiyah Mann (hsm95)
+ * @date 9 October 2025
+ * @brief Main control file for Battleship game. 
+ * 
+ * Handles system setup, IR communication handshake, turn management, 
+ * and win/loss detection between two players over infrared.
+ */
+
 #include <string.h>
 
 #include <stdlib.h>
@@ -25,9 +30,19 @@ Description:
 #include "matrix.h"
 #include "config.h"
 
+ /** Random seed for ship placement and starting logic */
 static int8_t seed;
+
+/** True if this player initiated to start the game */
 static bool player_is_initiator = false;
 
+/**
+ * @brief Waits for a start signal over IR or through user navswitch input
+ * 
+ * Displays "Press nav to start" scrolling message
+ * The player who presses the navswitch first sends the start signal (0xAA)
+ * The other player receives it and knows they are not the initiator
+ */
 void wait_for_start_signal(void)
 {
     tinygl_clear();
@@ -45,12 +60,14 @@ void wait_for_start_signal(void)
         navswitch_update();
         tinygl_update();
 
+        // Player initiates start
         if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
             player_is_initiator = true;
             send_number(0xAA);
             decided = true;
         }
-
+        
+        // Opponent initiates start
         if (ir_uart_read_ready_p()) {
             uint8_t c = ir_uart_getc();
             if (c == 0xAA) {
@@ -59,6 +76,7 @@ void wait_for_start_signal(void)
             }
         }
 
+        // Continually change the seed to for randomness
         seed = (seed + 7) ^ (seed << 3);
     }
 
@@ -66,7 +84,9 @@ void wait_for_start_signal(void)
     tinygl_update();
 }
 
-// Needed?
+/**
+ * @brief Adds a random short delay for pacing
+ */
 void random_delay(void)
 {
     int delay_cycles = (rand() % 80) + 10;
@@ -75,6 +95,12 @@ void random_delay(void)
     }
 }
 
+/**
+ * @brief Determines which player gets to have the first turn
+ * 
+ * Each player generates a random number (0–255) and shares it throuh IR
+ * The player with the higher number starts first
+ */
 void determine_start(void)
 {
     Player* player_p = get_player();
@@ -94,29 +120,35 @@ void determine_start(void)
 }
 
 
-
+/**
+ * @brief Program entry point. Sets up hardware, handles turn logic, and determines winner
+ */
 int main (void)
 {
+    /* --- Hardware & System Initialisation --- */
     system_init();
     pacer_init(PACER_RATE);
     tinygl_init(PACER_RATE);
     navswitch_init();
     ir_uart_init();
-    player_init();
-    
-    wait_for_start_signal();
 
+    /* --- Game Setup --- */
+    player_init();
+    wait_for_start_signal();
     srand(seed);
     fleet_init();
     determine_start();
     
+    // Configure LED as output
     DDRC |= (1 << 2);
     
+    /* --- Main Gameplay Loop --- */
     while (1)
     {
         pacer_wait();
         navswitch_update();
 
+        // Check if all ships have been sunk
         if (get_fleet()->sunk) {
             get_player()->winner = false;
             tinygl_clear();
@@ -124,17 +156,21 @@ int main (void)
             break;
         }
         
+        // Players turn
         if (get_player()->turn) {
             tinygl_clear();
             PORTC |= (1 << 2);
             cursor_init();
 
             while (get_player()->turn) {
+                // Handles bomb sending and cursor movment
                 players_turn();
             }
         }
         
+        // Opponents turn
         if (!get_player()->turn) {
+            // Check if opponent has won already won
             if (ir_uart_read_ready_p()) {
                 uint8_t signal = ir_uart_getc();
                 if (signal == 0xFF) {
@@ -151,6 +187,7 @@ int main (void)
             tinygl_update();
 
             while (!get_player()->turn) {
+                // Wait for opponent’s bomb and process result
                 opponents_turn(&bomb);
             }
             
@@ -159,11 +196,13 @@ int main (void)
         tinygl_update();
     }
 
+    /* --- End of Game Display --- */
+
     tinygl_clear();
     tinygl_update();
-
     PORTC &= ~(1 << 2);
 
+    // Winner's LED turns on
     if (get_player()->winner) {
         PORTC |= (1 << 2);
     }

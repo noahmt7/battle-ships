@@ -1,3 +1,11 @@
+/**
+ * @file player.c
+ * @author 
+ * Noah Mellish-Temple (nme51), Haleemah Sadiyah Mann (hsm95)
+ * @date 17 October 2025
+ * @brief Implements player turn logic, bomb tracking, and hit feedback.
+ */
+
 #include "player.h"
 #include "navswitch.h"
 #include "system.h"
@@ -19,6 +27,10 @@
 
 static Player player;
 
+/**
+ * @brief Initialises player fields to default values
+ */
+
 void player_init() {
     player.turn = false;
     player.winner = false;
@@ -26,6 +38,9 @@ void player_init() {
     player.num_received_bombs = 0;
 }
 
+/**
+ * @brief Executes one full player turn: allows movement, bomb send, and hit response
+ */
 void players_turn() {
     pacer_wait();
     navswitch_update();
@@ -35,14 +50,19 @@ void players_turn() {
     
     display_previous_bombs();
 
+    // Player wants to launch bomb
     if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
         if (not_in_send_bombs()) {
             Bomb_Position bomb = send_bomb();
+            // Stores the bomb
             player.sent_bombs[player.num_sent_bombs] = bomb;
+            // Get result from opponent
             uint8_t hit = recieve_number();
+
             if (hit == SHIP_HIT || hit == SUNK_SHIP_SIGNAL) {
                 bomb.hit_ship = true;
                 flash_blue_led(3);
+                // If ship sunk flash again
                 if (hit == SUNK_SHIP_SIGNAL) {
                     wait(1);
                     flash_blue_led(3);
@@ -57,6 +77,9 @@ void players_turn() {
     tinygl_update();
 }
 
+/**
+ * @brief Waits for and processes opponent's bomb
+ */
 void opponents_turn(Bomb_Position* bomb)
 {
     pacer_wait();
@@ -64,6 +87,7 @@ void opponents_turn(Bomb_Position* bomb)
 
     if (try_receive_bomb(bomb)) {
         player.received_bombs[player.num_received_bombs] = *bomb;
+        // Check if bomb hit and sends feedback
         ship_hit(bomb);
         player.num_received_bombs++;
         player.turn = true;
@@ -71,11 +95,18 @@ void opponents_turn(Bomb_Position* bomb)
     }
 }
 
+/**
+ * @brief Getter for current player instance
+ */
 Player* get_player(void)
 {
     return &player;
 }
 
+
+/**
+ * @brief Checks if the current cursor position has already been bombed
+ */
 bool not_in_send_bombs()
 {
     Cursor_Position* cursor = get_cursor();
@@ -88,10 +119,14 @@ bool not_in_send_bombs()
     return true;
 }
 
+/**
+ * @brief Flashes the onboard LED to indicate a hit
+ */
 void flash_blue_led(uint8_t flash_duration)
 {
     DDRC |= (1 << 2);
     uint8_t counter = 0;
+    // Toggles LED on and off quickly for flashing effect
     for (uint8_t i = 0; i < PACER_RATE/10 * flash_duration; i++) {
         pacer_wait();
         counter++;
@@ -103,6 +138,9 @@ void flash_blue_led(uint8_t flash_duration)
     PORTC &= ~( 1 << 2);
 }
 
+/**
+ * @brief Displays previously launched bombs on the LED matrix
+ */
 void display_previous_bombs(void) {
     for (uint8_t i = 0; i < player.num_sent_bombs; i++) {
         Bomb_Position bomb = player.sent_bombs[i];

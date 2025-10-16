@@ -1,3 +1,11 @@
+/**
+ * @file fleet.c
+ * @author 
+ * Noah Mellish-Temple (nme51), Haleemah Sadiyah Mann (hsm95)
+ * @date 17 October 2025
+ * @brief Implements random fleet generation, overlap checking, and sunk detection.
+ */
+
 #include "fleet.h"
 #include <avr/io.h>
 #include "system.h"
@@ -9,6 +17,14 @@
 
 static Fleet fleet;
 
+/**
+ * @brief Checks if a ship of a given length fits fully within the LED matrix boundaries
+ *
+ * @param root_coord Starting coordinate for the ship
+ * @param direction Direction in which the ship extends
+ * @param length Length of the ship
+ * @return True if all coordinates are within the matrix and false otherwise
+ */
 bool within_matrix(Coord root_coord, enum Direction direction, int8_t length) {
     int8_t x_coord = root_coord.x;
     int8_t y_coord = root_coord.y;
@@ -30,12 +46,21 @@ bool within_matrix(Coord root_coord, enum Direction direction, int8_t length) {
     y_coord >= 0 && y_coord < MATRIX_ROWS;
 }
 
+/**
+ * @brief Checks if a ship placement overlaps with any existing ships
+ *
+ * Builds a list of coordinates for the potential ship and compares each with
+ * existing ships coordinates
+ *
+ * @return True if any overlap occurs and false otherwise.
+ */
 bool ship_overlap(Coord root_coord, enum Direction direction, int8_t length) {
     Coord candidate_coords[length];
     int8_t x_coord = root_coord.x;
     int8_t y_coord = root_coord.y;
     candidate_coords[0] = root_coord;
 
+    // Generate coordinates for the candidate ship
     for (int8_t i = 1; i < length; i++) {
         switch(direction) {
             case NORTH:
@@ -54,6 +79,7 @@ bool ship_overlap(Coord root_coord, enum Direction direction, int8_t length) {
         candidate_coords[i] = (Coord){x_coord, y_coord, false};
     }
 
+    // Compare with all existing ships
     for (int8_t i = 0; i < fleet.num_ships_placed; i++) {
         Ship existing = fleet.fleet[i];
         for (int8_t j = 0; j < existing.length; j++) {
@@ -69,11 +95,23 @@ bool ship_overlap(Coord root_coord, enum Direction direction, int8_t length) {
     return false;
 }
 
+/**
+ * @brief Determines if a ship can be placed at a given coordinate given it's direction and length
+ */
 bool ship_fits(Coord root_coord, enum Direction direction, int8_t length)
 {
     return within_matrix(root_coord, direction, length) && !ship_overlap(root_coord, direction, length);
 }
 
+/**
+ * @brief Randomly generates a valid ship and adds it to the fleet
+ *
+ * Tries up to 1000 random placements before giving up
+ *
+ * @param ship Pointer to the ship structure to fill
+ * @param length Length of the ship
+ * @return True if successfully placed and false otherwise
+ */
 bool create_ship(Ship* ship, int8_t length)
 {
     Fleet* f = &fleet;
@@ -81,14 +119,15 @@ bool create_ship(Ship* ship, int8_t length)
     bool ship_placed = false;
     int16_t attempts = 0;
 
-    // Implement what happens if there are too many attempts
     while (!ship_placed && attempts <= 1000) {
         int8_t x_coord = rand() % MATRIX_COLUMNS;
         int8_t y_coord = rand() % MATRIX_ROWS;
         Coord root_coord = {x_coord, y_coord, false};
         ship->coords[0] = root_coord;
         enum Direction direction = (enum Direction)(rand() % 4);
+
         if (ship_fits(root_coord, direction, length)) {
+            // If ship fits, fill out rest of coordinates
             x_coord = root_coord.x;
             y_coord = root_coord.y;
             for (int8_t i = 1; i < length; i++) {
@@ -121,10 +160,16 @@ bool create_ship(Ship* ship, int8_t length)
     return ship_placed;
 }
 
+/**
+ * @brief Getter for fleet instance
+ */
 Fleet* get_fleet() {
     return &fleet;
 }
 
+/**
+ * @brief Draws all ships in the fleet on the LED matrix
+ */
 void display_fleet() {
     for (uint8_t i = 0; i < FLEET_SIZE; i++) {
         
@@ -136,9 +181,12 @@ void display_fleet() {
         }
     }
 
-     tinygl_update();
+    tinygl_update();
 }
 
+/**
+ * @brief Checks if all coordinates of a ship are hit and marks it sunk if they are
+ */
 void check_ship_sunk(Ship* ship)
 {
     for (uint8_t i = 0; i < (ship->length); i++) {
@@ -150,6 +198,9 @@ void check_ship_sunk(Ship* ship)
     check_fleet_sunk();
 }
 
+/**
+ * @brief Checks if every ship in the fleet is sunk and updates fleet sunk status if so
+ */
 void check_fleet_sunk()
 {
     for (uint8_t i = 0; i < fleet.num_ships_placed; i++) {
@@ -161,7 +212,9 @@ void check_fleet_sunk()
     (&fleet)->sunk = true;
 }
 
-
+/**
+ * @brief Initialises the fleet by generating ships and displaying them for about 5 seconds
+ */
 void fleet_init(void)
 {
     fleet.num_ships_placed = 0;
