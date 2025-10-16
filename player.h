@@ -25,7 +25,7 @@ void player_init(void);
 
 void players_turn(void);
 
-void opponents_turn(Bomb_Position bomb);
+void opponents_turn(Bomb_Position* bomb);
 
 bool not_in_send_bombs(void);
 

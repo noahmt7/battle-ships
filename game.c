@@ -151,7 +151,7 @@ int main (void)
             tinygl_update();
 
             while (!get_player()->turn) {
-                opponents_turn(bomb);
+                opponents_turn(&bomb);
             }
             
         }

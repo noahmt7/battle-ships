@@ -10,12 +10,12 @@
 #include "wait.h"
 #include "display.h"
 #include "font5x7_1.h"
+#include "config.h"
 
 #include <avr/io.h>
 
 #define FLASH_DURATION 1500
-#define FLASH_INTERVAL 25
-
+#define FLASH_INTERVAL 40
 
 static Player player;
 
@@ -40,10 +40,10 @@ void players_turn() {
             Bomb_Position bomb = send_bomb();
             player.sent_bombs[player.num_sent_bombs] = bomb;
             uint8_t hit = recieve_number();
-            if (hit == 1 || hit == 2) {
-                (&bomb)->hit_ship = true;
+            if (hit == SHIP_HIT || hit == SUNK_SHIP_SIGNAL) {
+                bomb.hit_ship = true;
                 flash_blue_led(3);
-                if (hit == 2) {
+                if (hit == SUNK_SHIP_SIGNAL) {
                     wait(1);
                     flash_blue_led(3);
                 }
@@ -57,14 +57,14 @@ void players_turn() {
     tinygl_update();
 }
 
-void opponents_turn(Bomb_Position bomb)
+void opponents_turn(Bomb_Position* bomb)
 {
     pacer_wait();
     tinygl_update();
 
-    if (try_receive_bomb(&bomb)) {
-        player.received_bombs[player.num_received_bombs] = bomb;
-        ship_hit(&bomb);
+    if (try_receive_bomb(bomb)) {
+        player.received_bombs[player.num_received_bombs] = *bomb;
+        ship_hit(bomb);
         player.num_received_bombs++;
         player.turn = true;
         tinygl_update();
@@ -92,7 +92,7 @@ void flash_blue_led(uint8_t flash_duration)
 {
     DDRC |= (1 << 2);
     uint8_t counter = 0;
-    for (uint8_t i = 0; i < 50*flash_duration; i++) {
+    for (uint8_t i = 0; i < PACER_RATE/10 * flash_duration; i++) {
         pacer_wait();
         counter++;
         if (counter >= FLASH_INTERVAL) {

@@ -4,6 +4,7 @@
 #include "ir_uart.h"
 #include "fleet.h"
 #include "wait.h"
+#include "config.h"
 
 #include <stdbool.h>
 #include <avr/io.h>
@@ -50,15 +51,15 @@ bool ship_hit(Bomb_Position* bomb_position)
                 ship->coords[coord_index].hit = true;
                 check_ship_sunk(ship);
                 if (ship->sunk) {
-                    send_number(2);
+                    send_number(SUNK_SHIP_SIGNAL);
                 } else {
-                    send_number(1);
+                    send_number(SHIP_HIT);
                 }
                 return true;
             }
         }
     }
 
-    send_number(0);
+    send_number(SHIP_MISSED);
     return false;
 }
