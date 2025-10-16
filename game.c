@@ -22,27 +22,11 @@ Description:
 #include "communication.h"
 #include "fleet.h"
 #include "wait.h"
+#include "matrix.h"
+#include "config.h"
 
-#define PACER_RATE 500
-#define MESSAGE_RATE 10
-#define TINYGL_SPEED_INTERVAL 10.0
-#define MATRIX_COLUMNS 5
-#define MATRIX_ROWS 7
-
-// Static??
 static int8_t seed;
 static bool player_is_initiator = false;
-
-// For testing purposes
-void display_number(int num)
-{
-    tinygl_font_set(&font5x7_1);
-    tinygl_text_mode_set(TINYGL_TEXT_MODE_STEP);
-
-    char buffer[10];
-    sprintf(buffer, "%d", num);
-    tinygl_text(buffer);
-}
 
 void wait_for_start_signal(void)
 {
@@ -52,9 +36,8 @@ void wait_for_start_signal(void)
     tinygl_font_set(&font5x7_1);
     tinygl_text_speed_set(MESSAGE_RATE);
     tinygl_text_mode_set(TINYGL_TEXT_MODE_SCROLL);
-    tinygl_text("Battle Dingys, Press nav");
+    tinygl_text("Press nav to start");
 
-    
     bool decided = false;
 
     while (!decided) {
@@ -83,6 +66,7 @@ void wait_for_start_signal(void)
     tinygl_update();
 }
 
+// Needed?
 void random_delay(void)
 {
     int delay_cycles = (rand() % 80) + 10;

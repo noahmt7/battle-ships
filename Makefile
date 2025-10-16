@@ -16,7 +16,7 @@ all: game.out
 
 
 # Compile: create object files from C source files.
-game.o: game.c ../../drivers/avr/system.h ../../utils/pacer.h ../../drivers/navswitch.h ../../drivers/avr/ir_uart.h ../../utils/tinygl.h ../../fonts/font5x7_1.h cursor.h player.h communication.h fleet.h wait.h
+game.o: game.c ../../drivers/avr/system.h ../../utils/pacer.h ../../drivers/navswitch.h ../../drivers/avr/ir_uart.h ../../utils/tinygl.h ../../fonts/font5x7_1.h cursor.h player.h communication.h fleet.h wait.h matrix.h config.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 system.o: ../../drivers/avr/system.c ../../drivers/avr/system.h
@@ -73,10 +73,7 @@ communication.o: communication.c communication.h ../../drivers/avr/ir_uart.h ../
 attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h fleet.h wait.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-wait.o: wait.c wait.h ../../utils/pacer.h ../../utils/tinygl.h
-	$(CC) -c $(CFLAGS) $< -o $@
-
-displaymatrix.o: displaymatrix.c displaymatrix.h ../../drivers/avr/pio.h
+wait.o: wait.c wait.h ../../utils/pacer.h ../../utils/tinygl.h config.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 # Link: create ELF output file from object files.

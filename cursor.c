@@ -3,7 +3,12 @@
 #include "navswitch.h"
 #include "matrix.h"
 
+#define FLASH_RATE 20
+
+
 static Cursor_Position cursor;
+static int flash_cursor_counter = 0;
+static int flash_state = 1;
 
 void remove_cursor_on_matrix()
 {
@@ -64,12 +69,6 @@ void cursor_init()
     cursor.y = 3;
     add_cursor_on_matrix();
 }
-
-// make cursor flash
-
-static int flash_cursor_counter = 0;
-static int flash_state = 1;
-#define FLASH_RATE 20
 
 void cursor_flash_update(void)
 {

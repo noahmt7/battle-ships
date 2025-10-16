@@ -1,11 +1,11 @@
 #include "wait.h"
 #include "pacer.h"
 #include "tinygl.h"
+#include "config.h"
 
 void wait(uint8_t seconds)
 {
-    // FIX, maybe a config.h file to set PACER_RATE
-    for (int i = 0; i < seconds*500; i++) {
+    for (int i = 0; i < seconds*PACER_RATE; i++) {
         pacer_wait();
         tinygl_update();
     }

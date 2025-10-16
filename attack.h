@@ -20,6 +20,4 @@ bool try_receive_bomb(Bomb_Position* bomb_position);
 
 bool ship_hit(Bomb_Position* bomb_position);
 
-void draw_bombed_positions(void);
-
 #endif /* ATTACK_H  */
