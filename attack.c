@@ -10,8 +10,8 @@
 #include <string.h>
 
 static bool bombed_positions[MATRIX_ROWS][MATRIX_COLUMNS];
-static int dim_flash_counter = 0;
-static dim_flash_state = 1;
+static uint8_t dim_flash_counter = 0;
+static uint8_t dim_flash_state = 1;
 
 
 #define DIM_FLASH_RATE 20
@@ -86,8 +86,8 @@ void draw_bombed_positions(void)
         dim_flash_counter = 0;
         dim_flash_state = !dim_flash_state;
     }
-    for (int y = 0; y < MATRIX_ROWS; y++) {
-        for (int x = 0; x < MATRIX_COLUMNS; x++) {
+    for (uint8_t y = 0; y < MATRIX_ROWS; y++) {
+        for (uint8_t x = 0; x < MATRIX_COLUMNS; x++) {
             if (bombed_positions[y][x]) {
                 tinygl_point_t p = {x, y};
                 tinygl_draw_point(p, dim_flash_state);

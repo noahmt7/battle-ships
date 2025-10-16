@@ -70,7 +70,7 @@ player.o: player.c player.h ../../drivers/navswitch.h ../../drivers/avr/system.h
 communication.o: communication.c communication.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h fleet.h
+attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h fleet.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
 wait.o: wait.c wait.h ../../utils/pacer.h ../../utils/tinygl.h
