@@ -141,9 +141,9 @@ int main (void)
     fleet_init();
     determine_start();
 
-    flash_blue_led();   //testing blue led flash
     
     DDRC |= (1 << 2);
+
     
     while (1)
     {
@@ -156,6 +156,7 @@ int main (void)
         
         if (get_player()->turn) {
             players_turn();
+            flash_blue_led();   //testing blue led flash
             
         }
 

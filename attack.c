@@ -3,10 +3,23 @@
 #include "communication.h"
 #include "ir_uart.h"
 #include "fleet.h"
+#include "tinygl.h"
 
 #include <stdbool.h>
 #include <avr/io.h>
+#include <string.h>
 
+static bool bombed_positions[MATRIX_ROWS][MATRIX_COLUMNS];
+static int dim_flash_counter = 0;
+static dim_flash_state = 1;
+
+
+#define DIM_FLASH_RATE 20
+
+void attack_init(void)
+{
+    memset(bombed_positions, 0, sizeof(bombed_positions));
+}
 
 uint8_t pack_bomb() {
     Cursor_Position* cursor = get_cursor();
@@ -22,6 +35,11 @@ Bomb_Position unpack_bomb(uint8_t bomb) {
 }
 
 Bomb_Position send_bomb() {
+    Cursor_Position* cursor = get_cursor();
+    int x = cursor->x;
+    int y = cursor->y;
+
+    bombed_positions[y][x] = true;
     uint8_t bomb_position = pack_bomb();
     ir_uart_putc(bomb_position);
 
@@ -59,4 +77,22 @@ bool ship_hit(Bomb_Position* bomb_position)
 
     send_number(0);
     return false;
+}
+
+void draw_bombed_positions(void)
+{
+    dim_flash_counter++;
+    if (dim_flash_counter >= DIM_FLASH_RATE) {
+        dim_flash_counter = 0;
+        dim_flash_state = !dim_flash_state;
+    }
+    for (int y = 0; y < MATRIX_ROWS; y++) {
+        for (int x = 0; x < MATRIX_COLUMNS; x++) {
+            if (bombed_positions[y][x]) {
+                tinygl_point_t p = {x, y};
+                tinygl_draw_point(p, dim_flash_state);
+            }
+        }
+
+    }
 }

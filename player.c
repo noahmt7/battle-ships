@@ -19,6 +19,7 @@ void player_init() {
     player.winner = false;
     player.num_sent_bombs = 0;
     player.num_received_bombs = 0;
+    attack_init();  // added to initialize bomb tracking
 }
 
 void players_turn() {
@@ -28,6 +29,8 @@ void players_turn() {
         pacer_wait();
         update_cursor_position();
         navswitch_update();
+        draw_bombed_positions();
+
 
         if (navswitch_push_event_p(NAVSWITCH_PUSH)) {
             if (not_in_send_bombs()) {
@@ -60,13 +63,14 @@ void opponents_turn(void)
     while (!player.turn) {
         pacer_wait();
         tinygl_update();
+        draw_bombed_positions();
 
         if (try_receive_bomb(&bomb)) {
             player.received_bombs[player.num_received_bombs] = bomb;
             ship_hit(&bomb);
             player.num_received_bombs++;
             player.turn = true;
-            tinygl_update();
+            //tinygl_update();   //removed
         }
     }
 
