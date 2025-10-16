@@ -16,11 +16,7 @@ all: game.out
 
 
 # Compile: create object files from C source files.
-<<<<<<< HEAD
-game.o: game.c ../../drivers/avr/system.h ../../utils/pacer.h ../../drivers/navswitch.h ../../drivers/avr/ir_uart.h ../../utils/tinygl.h ../../fonts/font5x7_1.h cursor.h player.h communication.h fleet.h ../../drivers/avr/timer.h
-=======
 game.o: game.c ../../drivers/avr/system.h ../../utils/pacer.h ../../drivers/navswitch.h ../../drivers/avr/ir_uart.h ../../utils/tinygl.h ../../fonts/font5x7_1.h cursor.h player.h communication.h fleet.h wait.h
->>>>>>> old-branch
 	$(CC) -c $(CFLAGS) $< -o $@
 
 system.o: ../../drivers/avr/system.c ../../drivers/avr/system.h
@@ -74,11 +70,7 @@ player.o: player.c player.h ../../drivers/navswitch.h ../../drivers/avr/system.h
 communication.o: communication.c communication.h ../../drivers/avr/ir_uart.h ../../utils/pacer.h ../../utils/tinygl.h
 	$(CC) -c $(CFLAGS) $< -o $@
 
-<<<<<<< HEAD
-attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h fleet.h ../../utils/tinygl.h
-=======
 attack.o: attack.c attack.h cursor.h communication.h ../../drivers/avr/ir_uart.h fleet.h wait.h
->>>>>>> old-branch
 	$(CC) -c $(CFLAGS) $< -o $@
 
 wait.o: wait.c wait.h ../../utils/pacer.h ../../utils/tinygl.h
