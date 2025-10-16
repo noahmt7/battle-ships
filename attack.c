@@ -82,21 +82,3 @@ bool ship_hit(Bomb_Position* bomb_position)
     send_number(0);
     return false;
 }
-
-void draw_bombed_positions(void)
-{
-    dim_flash_counter++;
-    if (dim_flash_counter >= DIM_FLASH_RATE) {
-        dim_flash_counter = 0;
-        dim_flash_state = !dim_flash_state;
-    }
-    for (uint8_t y = 0; y < MATRIX_ROWS; y++) {
-        for (uint8_t x = 0; x < MATRIX_COLUMNS; x++) {
-            if (bombed_positions[y][x]) {
-                tinygl_point_t p = {x, y};
-                tinygl_draw_point(p, dim_flash_state);
-            }
-        }
-
-    }
-}

@@ -112,20 +112,20 @@ void determine_start(void)
     player_p->turn = player_start;
 }
 
-void flash_blue_led(void)
-{
-    DDRC |= (1 << 2);
-    int counter = 0;
-    for (int i = 0; i < FLASH_DURATION; i++) {
-        pacer_wait();
-        counter++;
-        if (counter >= FLASH_INTERVAL) {
-            PORTC ^= (1 << 2);
-            counter = 0;
-        }
-    }
-    PORTC &= ~( 1 << 2);
-}
+// void flash_blue_led(void)
+// {
+//     DDRC |= (1 << 2);
+//     int counter = 0;
+//     for (int i = 0; i < FLASH_DURATION; i++) {
+//         pacer_wait();
+//         counter++;
+//         if (counter >= FLASH_INTERVAL) {
+//             PORTC ^= (1 << 2);
+//             counter = 0;
+//         }
+//     }
+//     PORTC &= ~( 1 << 2);
+// }
 
 int main (void)
 {
