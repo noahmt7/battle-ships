@@ -139,20 +139,35 @@ void display_fleet() {
      tinygl_update();
 }
 
+// No params?
 void check_ship_sunk(Ship* ship)
 {
-    for (uint8_t i = 0; i < (ship->length - 1); i++) {
+    for (uint8_t i = 0; i < (ship->length); i++) {
         if (!ship->coords[i].hit) {
             return;
         }
     }
     ship->sunk = true;
+    check_fleet_sunk(&fleet);
+}
+
+// No params?
+void check_fleet_sunk(Fleet* fleet)
+{
+    for (uint8_t i = 0; i < fleet->num_ships_placed; i++) {
+        if (!fleet->fleet[i].sunk) {
+            return;
+        }
+    }
+    
+    fleet->sunk = true;
 }
 
 
 void fleet_init(void)
 {
     fleet.num_ships_placed = 0;
+    fleet.sunk = false;
     int8_t lengths[FLEET_SIZE] = {2, 2, 1};
     
     for (int8_t i = 0; i < FLEET_SIZE; i++) {
@@ -161,11 +176,6 @@ void fleet_init(void)
     }
 
     display_fleet();
-
-    // for (int i = 0; i < 2500; i++) {
-    //     pacer_wait();
-    //     tinygl_update();
-    // }
 
     wait(5);
 

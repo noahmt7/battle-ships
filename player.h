@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include "attack.h"
 #include "matrix.h"
+#include "tinygl.h"
 
 typedef struct {
     bool turn;
@@ -24,9 +25,13 @@ void player_init(void);
 
 void players_turn(void);
 
-void opponents_turn(void);
+void opponents_turn(Bomb_Position bomb);
 
 bool not_in_send_bombs(void);
+
+void flash_blue_led(uint8_t flash_duration);
+
+void display_previous_bombs(void);
 
 Player* get_player(void);
 

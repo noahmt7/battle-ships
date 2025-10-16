@@ -22,6 +22,7 @@ Description:
 #include "player.h"
 #include "communication.h"
 #include "fleet.h"
+#include "wait.h"
 
 #define PACER_RATE 500
 #define MESSAGE_RATE 10
@@ -147,24 +148,58 @@ int main (void)
     
     while (1)
     {
-        
         pacer_wait();
-        
         navswitch_update();
-        update_cursor_position();  
-        cursor_flash_update();
+
+        if (get_fleet()->sunk) {
+            get_player()->winner = false;
+            tinygl_clear();
+            send_number(0xFF);
+            break;
+        }
         
         if (get_player()->turn) {
-            players_turn();
-            flash_blue_led();   //testing blue led flash
+            tinygl_clear();
+            PORTC |= (1 << 2);
+            cursor_init();
+
+            while (get_player()->turn) {
+                players_turn();
+            }
+        }
+        
+        if (!get_player()->turn) {
+            if (ir_uart_read_ready_p()) {
+                uint8_t signal = ir_uart_getc();
+                if (signal == 0xFF) {
+                    get_player()->winner = true;
+                    break;
+                }
+            }
+
+            PORTC &= ~(1 << 2);
+            Bomb_Position bomb;
+
+            tinygl_clear();
+            display_fleet();
+            tinygl_update();
+
+            while (!get_player()->turn) {
+                opponents_turn(bomb);
+            }
             
         }
 
-        if (!get_player()->turn) {
-            opponents_turn();
-        }
-
         tinygl_update();
+    }
+
+    tinygl_clear();
+    tinygl_update();
+
+    PORTC &= ~(1 << 2);
+
+    if (get_player()->winner) {
+        PORTC |= (1 << 2);
     }
 
     return 0;

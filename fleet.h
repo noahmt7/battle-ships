@@ -22,6 +22,7 @@ typedef struct {
 typedef struct {
     Ship fleet[FLEET_SIZE];
     int8_t num_ships_placed;
+    bool sunk;
 } Fleet;
 
 enum Direction {
@@ -44,6 +45,8 @@ bool ship_fits(Coord root_coord, enum Direction direction, int8_t length);
 bool within_matrix(Coord root_coord, enum Direction direction, int8_t length);
 
 bool ship_overlap(Coord root_coord, enum Direction direction, int8_t length);
+
+void check_fleet_sunk(Fleet* fleet);
 
 void check_ship_sunk(Ship* ship);
 
