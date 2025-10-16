@@ -1,4 +1,4 @@
-Game Title: Battle Dinghies
+Game Title: Battle Dinghies 
 
 Game Description:
 This is a two-player interactive game developed for UCFK4 microcontroller boards.
