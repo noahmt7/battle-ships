@@ -3,6 +3,7 @@
 #include "communication.h"
 #include "ir_uart.h"
 #include "fleet.h"
+#include "wait.h"
 
 #include <stdbool.h>
 #include <avr/io.h>
@@ -14,9 +15,9 @@ uint8_t pack_bomb() {
 }
 
 Bomb_Position unpack_bomb(uint8_t bomb) {
-    Bomb_Position bomb_position;
-    bomb_position.x = bomb & 0x07;
-    bomb_position.y = bomb >> 3;
+    Bomb_Position bomb_position = {bomb & 0x07, bomb >> 3, false};
+    // bomb_position.x = bomb & 0x07;
+    // bomb_position.y = bomb >> 3;
 
     return bomb_position;
 }
@@ -51,7 +52,11 @@ bool ship_hit(Bomb_Position* bomb_position)
             !ship->coords[coord_index].hit) {
                 ship->coords[coord_index].hit = true;
                 check_ship_sunk(ship);
-                send_number(1);
+                if (ship->sunk) {
+                    send_number(2);
+                } else {
+                    send_number(1);
+                }
                 return true;
             }
         }

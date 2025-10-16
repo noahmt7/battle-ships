@@ -7,6 +7,7 @@
 typedef struct {
     uint8_t x;
     uint8_t y;
+    bool hit_ship;
 } Bomb_Position;
 
 uint8_t pack_bomb(void);
